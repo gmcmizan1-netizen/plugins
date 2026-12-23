@@ -1,0 +1,6 @@
+.help-backdrop{position:fixed;inset:0;z-index:20;background:#17231f55;display:grid;place-items:center;padding:20px;backdrop-filter:blur(4px)}
+.help-dialog{width:min(420px,100%);background:#fff;border:1px solid #e7ebe7;border-radius:14px;padding:30px;box-shadow:0 20px 70px #17231f25;position:relative}
+.help-dialog h2{font:650 22px/1.2 var(--display);letter-spacing:-.7px;margin:17px 0 10px}
+.help-dialog p{font-size:13px;line-height:1.7;color:#78867d;margin:0 0 22px}
+.help-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border:0;border-radius:8px;background:#f5f7f4;color:#76827a;display:grid;place-items:center}
+.help-dialog .send-button{min-width:88px}
