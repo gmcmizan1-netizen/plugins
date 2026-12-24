@@ -2,22 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, CircleHelp, Headphones, LoaderCircle, Mic, Plus, Sparkles, X } from "lucide-react";
-import { createWorldRoomSession } from "@/lib/agent";
-import type { RealtimeSession } from "@openai/agents/realtime";
+import { createWorldRoomSession, type Line } from "@/lib/agent";
 
-type Line = { role: "you" | "room"; text: string };
 type Status = "idle" | "connecting" | "live" | "error";
 const seeds = ["A city built inside a sleeping giant", "A lighthouse that shines into other timelines", "A desert where people trade their shadows"];
-
-function transcriptFromHistory(history: RealtimeSession["history"]): Line[] {
-  const lines: Line[] = [];
-  for (const item of history) {
-    if (item.type !== "message" || (item.role !== "user" && item.role !== "assistant")) continue;
-    const text = item.content.map((part) => "text" in part ? part.text : "transcript" in part ? part.transcript : "").filter(Boolean).join(" ").trim();
-    if (text) lines.push({ role: item.role === "user" ? "you" : "room", text });
-  }
-  return lines;
-}
 
 export default function Home() {
   const [status, setStatus] = useState<Status>("idle");
@@ -27,7 +15,7 @@ export default function Home() {
   const [draft, setDraft] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const sessionRef = useRef<RealtimeSession | null>(null);
+  const sessionRef = useRef<ReturnType<typeof createWorldRoomSession> | null>(null);
 
   const endRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => { if (lines.length) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [lines]);
@@ -62,17 +50,17 @@ export default function Home() {
       if (!credentials?.value || !credentials.model) throw new Error("The server returned incomplete session details.");
       const session = createWorldRoomSession(credentials.model);
       sessionRef.current = session;
-      session.on("history_updated", (history) => setLines(transcriptFromHistory(history)));
+      session.on("history_updated", (history) => setLines(history));
       session.on("audio_start", () => setSpeaking(true));
       session.on("audio_interrupted", () => setSpeaking(false));
       session.on("agent_end", () => setSpeaking(false));
-      session.on("error", () => {
+      session.on("error", (detail) => {
         if (sessionRef.current !== session) return;
         sessionRef.current = null;
         session.close();
         setSpeaking(false);
         setMuted(false);
-        setError("The live connection hit a snag. Reconnect to try again.");
+        setError(`সংযোগ কেটে গেছে: ${detail}`);
         setStatus("error");
       });
       await session.connect({ apiKey: credentials.value });
