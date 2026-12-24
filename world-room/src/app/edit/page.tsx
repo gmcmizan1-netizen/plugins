@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { caption, presets } from "./presets";
 import "./edit.css";
+import Voice from "./voice";
 
 const sliders = [["brightness", "উজ্জ্বলতা", 100], ["contrast", "কনট্রাস্ট", 100], ["saturate", "রং", 100], ["grayscale", "সাদাকালো", 0]] as const;
 const defaults = { brightness: 100, contrast: 100, saturate: 100, grayscale: 0 };
@@ -72,6 +73,16 @@ export default function Edit() {
     <label className="pick">📁 ছবি বাছুন<input type="file" accept="image/*" disabled={!!busy} onChange={(event) => void open(event.target.files?.[0])}/></label>
     {image && <>
       <canvas ref={canvas}/>
+      <Voice hint="যেমন: “ব্যাকগ্রাউন্ড সরাও”, “ঘোরাও”, “সিনেমা”, “সেভ করো”" commands={[
+        [/ব্যাকগ্রাউন্ড|পেছন|পিছন/, () => { if (!busy) void remove(); }],
+        [/ঘোরা|ঘুরা/, () => setTurns((value) => (value + 1) % 4)],
+        [/সিনেমা/, () => setPreset(presets[1][1])],
+        [/উজ্জ্বল/, () => setPreset(presets[2][1])],
+        [/ভিনটেজ|পুরনো|পুরানো/, () => setPreset(presets[3][1])],
+        [/সাদা ?কালো/, () => setPreset(presets[5][1])],
+        [/আসল/, () => { setPreset(""); setValues(defaults); }],
+        [/সেভ|সংরক্ষণ/, () => { if (!busy) save(); }],
+      ]}/>
       <div className="row">
         <button onClick={remove} disabled={!!busy}>✂️ ব্যাকগ্রাউন্ড রিমুভ</button>
         <button onClick={() => setTurns((turns + 1) % 4)}>🔄 ঘোরান</button>

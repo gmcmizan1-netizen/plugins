@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { caption, presets } from "../edit/presets";
 import "../edit/edit.css";
+import Voice from "../edit/voice";
 
 const ratios = [["আসল", 0], ["রিল 9:16", 9 / 16], ["বর্গ 1:1", 1], ["ইউটিউব 16:9", 16 / 9]] as const;
 
@@ -96,6 +97,21 @@ export default function VideoEditor() {
     <video ref={video} src={url || undefined} playsInline controls={!busy} muted={muted} hidden={!url} onLoadedMetadata={(event) => { const total = event.currentTarget.duration; setLength(total); setStart(0); setEnd(total); }}/>
     <canvas ref={canvas} hidden={!url}/>
     {url && <fieldset disabled={busy}>
+      <Voice hint="যেমন: “শুরু ৩”, “শেষ ১০”, “শব্দ বন্ধ”, “সিনেমা”, “রিল”, “ভিডিও বানাও”" commands={[
+        [/শুরু/, (n) => { if (n >= 0) setStart(Math.min(n, end - 0.1)); }],
+        [/শেষ/, (n) => { if (n >= 0) setEnd(Math.max(Math.min(n, length), start + 0.1)); }],
+        [/(শব্দ|সাউন্ড).*(চালু|অন)/, () => setMuted(false)],
+        [/শব্দ|সাউন্ড|মিউট/, () => setMuted(true)],
+        [/রিল|শর্ট/, () => setRatio(9 / 16)],
+        [/বর্গ|স্কয়ার/, () => setRatio(1)],
+        [/ইউটিউব/, () => setRatio(16 / 9)],
+        [/সিনেমা/, () => setFilter(presets[1][1])],
+        [/উজ্জ্বল/, () => setFilter(presets[2][1])],
+        [/ভিনটেজ|পুরনো|পুরানো/, () => setFilter(presets[3][1])],
+        [/সাদা ?কালো/, () => setFilter(presets[5][1])],
+        [/আসল/, () => { setFilter(""); setRatio(0); }],
+        [/বানাও|তৈরি/, () => void exportVideo()],
+      ]}/>
       <label className="slider">শুরু {start.toFixed(1)}s<input type="range" min={0} max={length} step={0.1} value={start} onChange={(event) => setStart(Math.min(Number(event.target.value), end - 0.1))}/></label>
       <label className="slider">শেষ {end.toFixed(1)}s<input type="range" min={0} max={length} step={0.1} value={end} onChange={(event) => setEnd(Math.max(Number(event.target.value), start + 0.1))}/></label>
       <div className="row">{ratios.map(([name, value]) => <button key={name} aria-pressed={ratio === value} onClick={() => setRatio(value)}>{name}</button>)}</div>
