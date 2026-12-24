@@ -81,3 +81,4 @@ h1 span{background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-backgr
 @media(max-width:760px){.sidebar{display:none}.mobile-only{display:grid}.orb{width:140px;height:140px}.seed-list{grid-template-columns:1fr;gap:8px}.seed{flex-direction:row;padding:13px}.composer-footer>span{font-size:11px}}
 @media(max-height:620px){.orb{zoom:.6}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brand{white-space:nowrap;font-size:16px}.topbar{gap:6px;padding-left:12px;padding-right:12px}.status-pill{padding:5px 8px}
