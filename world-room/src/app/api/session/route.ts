@@ -4,7 +4,7 @@ import { DEFAULT_REALTIME_MODEL, WORLD_ROOM_INSTRUCTIONS } from "@/lib/world-roo
 export const runtime = "nodejs";
 
 export async function POST() {
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.OPENAI_API_KEY?.trim().replace(/^["']|["']$/g, "");
   if (!key) {
     return NextResponse.json(
       { error: "OPENAI_API_KEY is not configured on the server." },
@@ -43,7 +43,7 @@ export async function POST() {
       // Avoid reflecting provider response details into a public client route.
       console.error("Realtime client secret creation failed", response.status);
       return NextResponse.json(
-        { error: "Could not create a Realtime session. Check the server key and model access." },
+        { error: `ভয়েস চালু হয়নি। OpenAI error ${response.status}: ${data?.error?.code || data?.error?.type || "unknown"}` },
         { status: response.status, headers: { "Cache-Control": "no-store" } },
       );
     }

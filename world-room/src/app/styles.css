@@ -82,3 +82,4 @@ h1 span{background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-backgr
 @media(max-height:620px){.orb{zoom:.6}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .brand{white-space:nowrap;font-size:16px}.topbar{gap:6px;padding-left:12px;padding-right:12px}.status-pill{padding:5px 8px}
+.icon-button{flex:none}@media(max-width:760px){.status-pill{font-size:0;padding:8px;gap:0}}
