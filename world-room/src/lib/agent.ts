@@ -24,8 +24,8 @@ export function createWorldRoomSession(model = DEFAULT_REALTIME_MODEL) {
           transcription: {
             model: "gpt-live-transcribe",
             delay: "low",
-            prompt: "Worldbuilding conversation about settings, characters, conflicts, and scene ideas.",
-            languages: ["en"],
+            prompt: "The speaker mostly talks in Bangla (Bengali), sometimes English. Worldbuilding conversation about settings, characters, conflicts, and scene ideas.",
+            languages: ["bn", "en"],
           },
         },
       },
