@@ -82,6 +82,7 @@ export function createWorldRoomSession(model: string) {
     },
     sendMessage(text: string) { turnOpen = false; add("you", text); turnOpen = false; live?.sendRealtimeInput({ text }); },
     mute(value: boolean) { muted = value; if (value) live?.sendRealtimeInput({ audioStreamEnd: true }); },
+    sendFrame(data: string) { if (!closed) live?.sendRealtimeInput({ video: { data, mimeType: "image/jpeg" } }); },
     close,
   };
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, CircleHelp, Headphones, LoaderCircle, Mic, Plus, Sparkles, X } from "lucide-react";
+import Camera from "./camera";
 import { createWorldRoomSession, type Line } from "@/lib/agent";
 
 type Status = "idle" | "connecting" | "live" | "error";
@@ -111,6 +112,7 @@ export default function Home() {
       <aside className="sidebar"><nav><button className="nav-item primary" onClick={resetWorld}><Plus size={18}/> New world</button><button className="nav-item" onClick={status === "live" ? stop : connect} disabled={status === "connecting"}><Mic size={18}/> {status === "live" ? "End voice" : "Voice chat"}</button><button className="nav-item" onClick={() => setHelpOpen(true)}><CircleHelp size={18}/> Help</button></nav><p className="sidebar-note"><Headphones size={16}/> Voice works best with headphones.</p></aside>
       <section className={`room ${lines.length ? "has-chat" : ""}`} id="home">
         <div className="stage"><div className={`orb ${status === "live" ? "orb-live" : ""} ${status === "connecting" ? "orb-loading" : ""}`}><div className="orb-inner"><span className="orb-glyph">জি</span></div><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-spark spark-one"/><div className="orb-spark spark-two"/></div>
+          {status === "live" && <Camera send={(data) => sessionRef.current?.sendFrame(data)}/>}
           {status === "live" && <div className={`wave ${speaking ? "talking" : ""} ${muted ? "paused" : ""}`} aria-hidden="true">{Array.from({ length: 21 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * -0.13}s` }}/>)}</div>}
           <div className="stage-copy"><h1>Your Intelligence.<br/><span>Your Universe.</span></h1><p>{status === "live" ? speaking ? "GMC AI is speaking. Interrupt any time." : "Speak or type. We’ll build from there." : status === "connecting" ? "Warming up a voice…" : "A voice, an idea, a world that wasn’t there before."}</p></div>
           {lines.length === 0 && status === "idle" && <div className="seed-list">{seeds.map((seed) => <button key={seed} className="seed" onClick={() => setDraft(seed)}><Sparkles size={16}/>{seed}</button>)}</div>}
