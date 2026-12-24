@@ -10,3 +10,8 @@ body{overflow:auto}
 .edit .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .edit button.swatch{width:44px;height:44px;padding:0}
 .edit .slider{display:grid;grid-template-columns:90px 1fr;align-items:center}
+.edit video{max-width:100%;max-height:30dvh;margin:auto;border-radius:12px}
+.edit [hidden]{display:none}
+.edit fieldset{border:0;padding:0;margin:0;display:grid;gap:12px;min-width:0}
+.edit button[aria-pressed="true"]{border-color:var(--cyan);box-shadow:0 0 16px rgba(53,217,255,.4)}
+.edit .text{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);min-width:0}

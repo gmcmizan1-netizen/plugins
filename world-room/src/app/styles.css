@@ -87,3 +87,4 @@ h1 span{background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-backgr
 .camera video{width:130px;border-radius:16px;border:1px solid var(--cyan);box-shadow:0 0 24px rgba(53,217,255,.35)}
 .camera div{display:flex;gap:6px}
 .camera button,.camera span{padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg2);font-size:13px}
+@media(max-width:420px){.brand>span:last-child{display:none}}

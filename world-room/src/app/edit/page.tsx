@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { caption, presets } from "./presets";
 import "./edit.css";
 
 const sliders = [["brightness", "উজ্জ্বলতা", 100], ["contrast", "কনট্রাস্ট", 100], ["saturate", "রং", 100], ["grayscale", "সাদাকালো", 0]] as const;
@@ -10,6 +11,8 @@ export default function Edit() {
   const [values, setValues] = useState(defaults);
   const [turns, setTurns] = useState(0);
   const [background, setBackground] = useState("");
+  const [preset, setPreset] = useState("");
+  const [text, setText] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -22,12 +25,14 @@ export default function Edit() {
     target.width = side ? image.height : image.width;
     target.height = side ? image.width : image.height;
     if (background) { context.fillStyle = background; context.fillRect(0, 0, target.width, target.height); }
-    context.filter = `brightness(${values.brightness}%) contrast(${values.contrast}%) saturate(${values.saturate}%) grayscale(${values.grayscale}%)`;
+    context.filter = `brightness(${values.brightness}%) contrast(${values.contrast}%) saturate(${values.saturate}%) grayscale(${values.grayscale}%) ${preset}`;
     context.translate(target.width / 2, target.height / 2);
     context.rotate((turns * Math.PI) / 2);
     context.drawImage(image, -image.width / 2, -image.height / 2);
     context.setTransform(1, 0, 0, 1, 0, 0);
-  }, [image, values, turns, background]);
+    context.filter = "none";
+    caption(context, text);
+  }, [image, values, turns, background, preset, text]);
 
   const load = async (blob: Blob) => {
     const full = await createImageBitmap(blob);
@@ -37,7 +42,7 @@ export default function Edit() {
   const open = async (file?: File) => {
     if (!file) return;
     original.current = file;
-    setValues(defaults); setTurns(0); setBackground(""); setError("");
+    setValues(defaults); setTurns(0); setBackground(""); setPreset(""); setText(""); setError("");
     try { await load(file); } catch { setError("ছবিটি খোলা যায়নি।"); }
   };
   const remove = async () => {
@@ -63,7 +68,7 @@ export default function Edit() {
   });
 
   return <main className="edit">
-    <header><a href="/">← ফিরে যান</a><h1>ছবি এডিটর</h1></header>
+    <header><a href="/">← হোম</a><strong>🖼️ ছবি</strong><a href="/video">🎬 ভিডিও</a></header>
     <label className="pick">📁 ছবি বাছুন<input type="file" accept="image/*" disabled={!!busy} onChange={(event) => void open(event.target.files?.[0])}/></label>
     {image && <>
       <canvas ref={canvas}/>
@@ -73,6 +78,8 @@ export default function Edit() {
         <button onClick={save} disabled={!!busy}>⬇️ সেভ</button>
       </div>
       <div className="row">{["", "#ffffff", "#287bff", "#d92d20", "#12a150"].map((color) => <button key={color} className="swatch" style={{ background: color || "transparent" }} aria-label={color || "স্বচ্ছ"} onClick={() => setBackground(color)}>{color ? "" : "∅"}</button>)}</div>
+      <div className="row">{presets.map(([name, value]) => <button key={name} aria-pressed={preset === value} onClick={() => setPreset(value)}>{name}</button>)}</div>
+      <input className="text" placeholder="ছবির উপর লেখা…" value={text} onChange={(event) => setText(event.target.value)}/>
       {sliders.map(([key, name, start]) => <label key={key} className="slider">{name}<input type="range" min={0} max={start === 100 ? 200 : 100} value={values[key]} onChange={(event) => setValues({ ...values, [key]: Number(event.target.value) })}/></label>)}
     </>}
     {busy && <p role="status">{busy}</p>}
