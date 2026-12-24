@@ -1,0 +1,81 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import "./edit.css";
+
+const sliders = [["brightness", "উজ্জ্বলতা", 100], ["contrast", "কনট্রাস্ট", 100], ["saturate", "রং", 100], ["grayscale", "সাদাকালো", 0]] as const;
+const defaults = { brightness: 100, contrast: 100, saturate: 100, grayscale: 0 };
+
+export default function Edit() {
+  const [image, setImage] = useState<ImageBitmap | null>(null);
+  const [values, setValues] = useState(defaults);
+  const [turns, setTurns] = useState(0);
+  const [background, setBackground] = useState("");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const original = useRef<Blob | null>(null);
+
+  useEffect(() => {
+    const target = canvas.current, context = target?.getContext("2d");
+    if (!image || !target || !context) return;
+    const side = turns % 2 === 1;
+    target.width = side ? image.height : image.width;
+    target.height = side ? image.width : image.height;
+    if (background) { context.fillStyle = background; context.fillRect(0, 0, target.width, target.height); }
+    context.filter = `brightness(${values.brightness}%) contrast(${values.contrast}%) saturate(${values.saturate}%) grayscale(${values.grayscale}%)`;
+    context.translate(target.width / 2, target.height / 2);
+    context.rotate((turns * Math.PI) / 2);
+    context.drawImage(image, -image.width / 2, -image.height / 2);
+    context.setTransform(1, 0, 0, 1, 0, 0);
+  }, [image, values, turns, background]);
+
+  const load = async (blob: Blob) => {
+    const full = await createImageBitmap(blob);
+    const scale = Math.min(1, 2000 / Math.max(full.width, full.height));
+    setImage(await createImageBitmap(full, { resizeWidth: Math.round(full.width * scale), resizeHeight: Math.round(full.height * scale), resizeQuality: "high" }));
+  };
+  const open = async (file?: File) => {
+    if (!file) return;
+    original.current = file;
+    setValues(defaults); setTurns(0); setBackground(""); setError("");
+    try { await load(file); } catch { setError("ছবিটি খোলা যায়নি।"); }
+  };
+  const remove = async () => {
+    const source = original.current;
+    if (!source) return;
+    setError(""); setBusy("ব্যাকগ্রাউন্ড সরানো হচ্ছে… প্রথমবার বেশি সময় লাগবে।");
+    try {
+      const { removeBackground } = await import("@imgly/background-removal");
+      const result = await removeBackground(source);
+      if (original.current === source) await load(result);
+    } catch (reason) {
+      setError(`ব্যাকগ্রাউন্ড সরানো যায়নি: ${reason instanceof Error ? reason.message : "অজানা সমস্যা"}`);
+    }
+    setBusy("");
+  };
+  const save = () => canvas.current?.toBlob((blob) => {
+    if (!blob) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "gmc-ai-photo.png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+
+  return <main className="edit">
+    <header><a href="/">← ফিরে যান</a><h1>ছবি এডিটর</h1></header>
+    <label className="pick">📁 ছবি বাছুন<input type="file" accept="image/*" disabled={!!busy} onChange={(event) => void open(event.target.files?.[0])}/></label>
+    {image && <>
+      <canvas ref={canvas}/>
+      <div className="row">
+        <button onClick={remove} disabled={!!busy}>✂️ ব্যাকগ্রাউন্ড রিমুভ</button>
+        <button onClick={() => setTurns((turns + 1) % 4)}>🔄 ঘোরান</button>
+        <button onClick={save} disabled={!!busy}>⬇️ সেভ</button>
+      </div>
+      <div className="row">{["", "#ffffff", "#287bff", "#d92d20", "#12a150"].map((color) => <button key={color} className="swatch" style={{ background: color || "transparent" }} aria-label={color || "স্বচ্ছ"} onClick={() => setBackground(color)}>{color ? "" : "∅"}</button>)}</div>
+      {sliders.map(([key, name, start]) => <label key={key} className="slider">{name}<input type="range" min={0} max={start === 100 ? 200 : 100} value={values[key]} onChange={(event) => setValues({ ...values, [key]: Number(event.target.value) })}/></label>)}
+    </>}
+    {busy && <p role="status">{busy}</p>}
+    {error && <p role="alert">{error}</p>}
+  </main>;
+}

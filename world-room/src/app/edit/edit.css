@@ -1,0 +1,12 @@
+body{overflow:auto}
+.edit{max-width:640px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.edit header{display:flex;justify-content:space-between;align-items:center}
+.edit a{color:var(--cyan);text-decoration:none}
+.edit h1{font-size:22px}
+.edit .pick,.edit button{padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);text-align:center}
+.edit .pick{background:var(--blue)}
+.edit .pick input{display:none}
+.edit canvas{max-width:100%;max-height:55dvh;margin:auto;border-radius:16px;background:repeating-conic-gradient(#2a3147 0 25%,#1a2033 0 50%) 0 0/20px 20px}
+.edit .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.edit button.swatch{width:44px;height:44px;padding:0}
+.edit .slider{display:grid;grid-template-columns:90px 1fr;align-items:center}
