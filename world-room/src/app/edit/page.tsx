@@ -18,6 +18,15 @@ export default function Edit() {
   const [error, setError] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const original = useRef<Blob | null>(null);
+  const [beforeUrl, setBeforeUrl] = useState("");
+  const [compare, setCompare] = useState(50);
+  const [showCompare, setShowCompare] = useState(false);
+  useEffect(() => {
+    if (!original.current) { setBeforeUrl(""); return; }
+    const url = URL.createObjectURL(original.current);
+    setBeforeUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
 
   useEffect(() => {
     const target = canvas.current, context = target?.getContext("2d");
@@ -72,7 +81,27 @@ export default function Edit() {
     <header><a href="/">← হোম</a><strong>🖼️ ছবি</strong><a href="/video">🎬 ভিডিও</a></header>
     <label className="pick">📁 ছবি বাছুন<input type="file" accept="image/*" disabled={!!busy} onChange={(event) => void open(event.target.files?.[0])}/></label>
     {image && <>
-      <canvas ref={canvas}/>
+      <div className="compare-wrap">
+        <div className="compare-stage">
+          <canvas ref={canvas}/>
+          {showCompare && beforeUrl && (
+            <>
+              <img src={beforeUrl} alt="Before" className="compare-before" style={{ clipPath: `inset(0 ${100 - compare}% 0 0)` }} />
+              <div className="compare-line" style={{ left: `${compare}%` }} />
+            </>
+          )}
+        </div>
+        {image && (
+          <div className="compare-controls">
+            <button type="button" className="compare-toggle" onClick={() => setShowCompare((v) => !v)}>
+              {showCompare ? "স্লাইডার বন্ধ করুন" : "Before / After তুলনা"}
+            </button>
+            {showCompare && (
+              <input type="range" min={0} max={100} value={compare} onChange={(e) => setCompare(Number(e.target.value))} className="compare-range" aria-label="Before and After slider" />
+            )}
+          </div>
+        )}
+      </div>
       <Voice hint="যেমন: “ব্যাকগ্রাউন্ড সরাও”, “ঘোরাও”, “সিনেমা”, “সেভ করো”" commands={[
         [/ব্যাকগ্রাউন্ড|পেছন|পিছন/, () => { if (!busy) void remove(); }],
         [/ঘোরা|ঘুরা/, () => setTurns((value) => (value + 1) % 4)],
