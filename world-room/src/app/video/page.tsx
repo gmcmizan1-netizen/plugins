@@ -19,6 +19,32 @@ export default function VideoEditor() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ url: string; type: string } | null>(null);
   const [error, setError] = useState("");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiReply, setAiReply] = useState("");
+  const runAiVideoEdit = async () => {
+    if (!aiPrompt.trim()) return;
+    setBusy("AI এডিট করছে...");
+    setError("");
+    try {
+      const r = await fetch("/api/ai-edit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: aiPrompt, mode: "video" }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "AI edit failed");
+      if (typeof d.filter === "string") setFilter(d.filter);
+      if (typeof d.ratio === "number") setRatio(d.ratio);
+      if (typeof d.speed === "number" && d.speed > 0) setSpeed(d.speed);
+      if (typeof d.muted === "boolean") setMuted(d.muted);
+      if (typeof d.caption === "string" && d.caption) setText(d.caption);
+      setAiReply(d.reply || "AI ভিডিও এডিট সম্পন্ন!");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "AI edit error");
+    } finally {
+      setBusy("");
+    }
+  };
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const audio = useRef<{ context: AudioContext; source: MediaElementAudioSourceNode } | null>(null);
@@ -91,7 +117,7 @@ export default function VideoEditor() {
     setBusy(false);
   };
 
-  return <main className="edit">
+  return <main className="edit"><div className="ai-magic-bar"><input value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && runAiVideoEdit()} placeholder="✨ AI-কে বলুন (যেমন: রিল 9:16 করে নিওন সাইবার দাও)..." /><button type="button" onClick={runAiVideoEdit}>✨ AI Edit</button>{aiReply && <span className="ai-reply">{aiReply}</span>}</div>
     <header><a href="/">← হোম</a><a href="/edit">🖼️ ছবি</a><strong>🎬 ভিডিও</strong></header>
     <label className="pick">📁 ভিডিও বাছুন<input type="file" accept="video/*" disabled={busy} onChange={(event) => open(event.target.files?.[0])}/></label>
     <video ref={video} src={url || undefined} playsInline controls={!busy} muted={muted} hidden={!url} onLoadedMetadata={(event) => { const total = event.currentTarget.duration; setLength(total); setStart(0); setEnd(total); }}/>

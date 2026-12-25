@@ -16,6 +16,29 @@ export default function Edit() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiReply, setAiReply] = useState("");
+  const runAiPhotoEdit = async () => {
+    if (!aiPrompt.trim()) return;
+    setBusy("AI এডিট করছে...");
+    setError("");
+    try {
+      const r = await fetch("/api/ai-edit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: aiPrompt, mode: "photo" }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "AI edit failed");
+      if (typeof d.preset === "string") setPreset(d.preset);
+      if (typeof d.caption === "string" && d.caption) setText(d.caption);
+      setAiReply(d.reply || "AI ফটো এডিট সম্পন্ন!");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "AI edit error");
+    } finally {
+      setBusy("");
+    }
+  };
   const canvas = useRef<HTMLCanvasElement>(null);
   const original = useRef<Blob | null>(null);
   const [beforeUrl, setBeforeUrl] = useState("");
@@ -77,7 +100,7 @@ export default function Edit() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
 
-  return <main className="edit">
+  return <main className="edit"><div className="ai-magic-bar"><input value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && runAiPhotoEdit()} placeholder="✨ AI-কে বলুন (যেমন: স্টুডিও লাইট দিয়ে উজ্জ্বল করো)..." /><button type="button" onClick={runAiPhotoEdit}>✨ AI Edit</button>{aiReply && <span className="ai-reply">{aiReply}</span>}</div>
     <header><a href="/">← হোম</a><strong>🖼️ ছবি</strong><a href="/video">🎬 ভিডিও</a></header>
     <label className="pick">📁 ছবি বাছুন<input type="file" accept="image/*" disabled={!!busy} onChange={(event) => void open(event.target.files?.[0])}/></label>
     {image && <>

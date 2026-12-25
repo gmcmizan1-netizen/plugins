@@ -91,3 +91,44 @@ button, input, select {
   width: 180px;
   accent-color: #38bdf8;
 }
+
+/* === AI MAGIC EDIT BAR === */
+.ai-magic-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto 14px auto;
+  padding: 10px 12px;
+  background: rgba(10, 28, 66, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.ai-magic-bar input {
+  flex: 1;
+  min-width: 180px;
+  padding: 9px 12px;
+  background: rgba(4, 13, 33, 0.85);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #ffffff;
+  font-size: 13.5px;
+}
+
+.ai-magic-bar button {
+  padding: 9px 16px;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-reply {
+  width: 100%;
+  font-size: 12.5px;
+  color: #7dd3fc;
+}

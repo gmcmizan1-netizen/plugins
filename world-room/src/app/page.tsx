@@ -36,9 +36,28 @@ export default function Home() {
   const endRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [attachment, setAttachment] = useState<{ url: string; type: "image" | "video"; name: string } | null>(null);
+  const [outputUrl, setOutputUrl] = useState<string>("");
+  const [popupImage, setPopupImage] = useState<{ url: string; name: string } | null>(null);
+  const applyQuickOutputFilter = (filterCss: string) => {
+    if (!attachment || attachment.type !== "image") return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext("2d");
+      if (ctx) {
+        ctx.filter = filterCss;
+        ctx.drawImage(img, 0, 0);
+        setOutputUrl(c.toDataURL("image/png"));
+      }
+    };
+    img.src = attachment.url;
+  };
   const clearAttachment = () => {
     if (attachment?.url) URL.revokeObjectURL(attachment.url);
     setAttachment(null);
+    setOutputUrl("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
   const sendImageFile = (file: File) => {
@@ -86,6 +105,8 @@ export default function Home() {
     const previewUrl = URL.createObjectURL(file);
     if (attachment?.url) URL.revokeObjectURL(attachment.url);
     setAttachment({ url: previewUrl, type: isVideo ? "video" : "image", name: file.name });
+    setOutputUrl(isVideo ? "" : previewUrl);
+    if (!isVideo) setPopupImage({ url: previewUrl, name: file.name });
     if (status === "live" && sessionRef.current) {
       if (isVideo) sendVideoFile(file);
       else sendImageFile(file);
@@ -202,12 +223,52 @@ export default function Home() {
           {status === "live" && <div className={`wave ${speaking ? "talking" : ""} ${muted ? "paused" : ""}`} aria-hidden="true">{Array.from({ length: 21 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * -0.13}s` }}/>)}</div>}
           <div className="stage-copy"><h1>Your Intelligence.<br/><span>Your Universe.</span></h1><p>{status === "live" ? speaking ? "GMC AI is speaking. Interrupt any time." : "Speak or type. We’ll build from there." : status === "connecting" ? "Warming up a voice…" : "A voice, an idea, a world that wasn’t there before."}</p></div>
           {lines.length === 0 && status === "idle" && <div className="seed-list">{seeds.map((seed) => <button key={seed} className="seed" onClick={() => setDraft(seed)}><Sparkles size={16}/>{seed}</button>)}</div>}
-          {lines.length > 0 && <div className="transcript" aria-live="polite">{lines.map((line, index) => <article className={`transcript-line ${line.role}`} key={index}><span className="speaker">{line.role === "you" ? "YOU" : "GMC AI"}</span><p>{line.text}</p><button type="button" className="copy-msg-btn" onClick={() => navigator.clipboard?.writeText(line.text)}>Copy</button></article>)}<div ref={endRef}/></div>}
+          {attachment && (
+      <div className="io-card">
+        <div className="io-grid">
+          <div className="io-box">
+            <span className="io-label">📥 Input</span>
+            {attachment.type === "image" ? (
+              <img src={attachment.url} alt="Input" className="io-media" />
+            ) : (
+              <video src={attachment.url} controls className="io-media" />
+            )}
+          </div>
+          <div className="io-box">
+            <span className="io-label">📤 Output</span>
+            {attachment.type === "image" ? (
+              <img src={outputUrl || attachment.url} alt="Output" className="io-media" />
+            ) : (
+              <video src={attachment.url} controls className="io-media" />
+            )}
+          </div>
+        </div>
+        <div className="io-actions">
+          {attachment.type === "image" && (
+            <>
+              <button type="button" className="quick-pill" onClick={() => applyQuickOutputFilter("contrast(115%) brightness(108%) saturate(120%)")}>✨ Studio</button>
+              <button type="button" className="quick-pill" onClick={() => applyQuickOutputFilter("contrast(135%) saturate(175%) hue-rotate(-15deg)")}>⚡ Neon</button>
+              <button type="button" className="quick-pill" onClick={() => applyQuickOutputFilter("grayscale(100%) contrast(125%)")}>🖤 B&W</button>
+              <button type="button" className="quick-pill" onClick={() => setOutputUrl(attachment.url)}>↺ Reset</button>
+            </>
+          )}
+          <a
+            href={outputUrl || attachment.url}
+            download={attachment.type === "image" ? "gmc-ai-output.png" : attachment.name}
+            className="io-download-btn"
+          >
+            ⬇️ Download
+          </a>
+        </div>
+      </div>
+    )}
+    {lines.length > 0 && <div className="transcript" aria-live="polite">{lines.map((line, index) => <article className={`transcript-line ${line.role}`} key={index}><span className="speaker">{line.role === "you" ? "YOU" : "GMC AI"}</span><p>{line.text}</p><button type="button" className="copy-msg-btn" onClick={() => navigator.clipboard?.writeText(line.text)}>Copy</button></article>)}<div ref={endRef}/></div>}
           {error && <div className="error-message" role="alert">{error}<button onClick={() => {setError("");setStatus("idle");}} aria-label="Dismiss"><X size={14}/></button></div>}
         </div>
-        <div className="quick-tools"><button type="button" className="quick-pill" onClick={toggleCreatorMode}>{creatorMode ? "👑 Creator: Mizan" : "👤 Guest Mode"}</button><button type="button" className="quick-pill" onClick={() => setDraft("Help me write clean TypeScript/Next.js code for...")}>💻 Coding</button><a href="/edit" className="quick-pill">🎨 Photo Studio</a><a href="/video" className="quick-pill">🎬 Video AI</a><button type="button" className="quick-pill" onClick={() => setDraft("Troubleshoot this error step by step:")}>🛠️ Troubleshoot</button><button type="button" className="quick-pill" onClick={() => setDraft("Give me UI/UX design feedback for...")}>✨ Design</button></div><div className="composer-wrap">{attachment && (<div className="attach-preview">{attachment.type === "image" ? <img src={attachment.url} alt={attachment.name} /> : <video src={attachment.url} controls muted />}<span className="attach-name">{attachment.name}</span><button type="button" className="attach-remove" onClick={clearAttachment}>✕</button></div>)}<div className={`composer ${status === "live" ? "composer-live" : ""}`}><input ref={fileInputRef} type="file" accept="image/*,video/*" style={{ display: "none" }} onChange={(e) => handleFileSelect(e.target.files?.[0])} /><button type="button" className="attach-button" title="Attach image or video" onClick={() => fileInputRef.current?.click()}>📎</button><button className={`mic-button ${status === "live" && !muted ? "mic-on" : ""}`} title={status === "live" ? muted ? "Resume microphone" : "Pause microphone" : "Start voice conversation"} onClick={status === "live" ? toggleMute : connect} disabled={status === "connecting"}>{status === "connecting" ? <LoaderCircle className="spin" size={19}/> : status === "live" && !muted ? <AudioLines size={19}/> : <Mic size={19}/>}</button><input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") sendText(draft); }} placeholder={status === "live" ? "Add a thought, or just speak…" : "আইডিয়া লিখুন…"} aria-label="Worldbuilding idea"/><button className="send-button" onClick={() => status === "live" ? sendText(draft) : connect()} disabled={status === "connecting"}>{status === "live" ? "Send ↗" : status === "error" ? "Reconnect ↗" : "Enter room ↗"}</button></div><div className="composer-footer"><span><Headphones size={13}/> Voice works best with headphones</span><button onClick={status === "live" ? stop : connect} className="session-link">{status === "live" ? "Leave room" : status === "error" ? "Try again" : "Start with voice"}</button></div></div>
+        <div className="quick-tools"><button type="button" className="quick-pill" onClick={toggleCreatorMode}>{creatorMode ? "👑 Creator: Mizan" : "👤 Guest Mode"}</button><button type="button" className="quick-pill" onClick={() => setDraft("Help me write clean TypeScript/Next.js code for...")}>💻 Coding</button><a href="/edit" className="quick-pill">🎨 Photo Studio</a><a href="/video" className="quick-pill">🎬 Video AI</a><button type="button" className="quick-pill" onClick={() => setDraft("Troubleshoot this error step by step:")}>🛠️ Troubleshoot</button><button type="button" className="quick-pill" onClick={() => setDraft("Give me UI/UX design feedback for...")}>✨ Design</button></div><div className="composer-wrap">{attachment && (<div className="attach-preview">{attachment.type === "image" ? <img src={attachment.url} alt={attachment.name} onClick={() => setPopupImage({ url: attachment.url, name: attachment.name })} style={{ cursor: "pointer" }} title="Click to preview" /> : <video src={attachment.url} controls muted />}<span className="attach-name">{attachment.name}</span><button type="button" className="attach-remove" onClick={clearAttachment}>✕</button></div>)}<div className={`composer ${status === "live" ? "composer-live" : ""}`}><input ref={fileInputRef} type="file" accept="image/*,video/*" style={{ display: "none" }} onChange={(e) => handleFileSelect(e.target.files?.[0])} /><button type="button" className="attach-button" title="Attach image or video" onClick={() => fileInputRef.current?.click()}>📎</button><button className={`mic-button ${status === "live" && !muted ? "mic-on" : ""}`} title={status === "live" ? muted ? "Resume microphone" : "Pause microphone" : "Start voice conversation"} onClick={status === "live" ? toggleMute : connect} disabled={status === "connecting"}>{status === "connecting" ? <LoaderCircle className="spin" size={19}/> : status === "live" && !muted ? <AudioLines size={19}/> : <Mic size={19}/>}</button><input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") sendText(draft); }} placeholder={status === "live" ? "Add a thought, or just speak…" : "আইডিয়া লিখুন…"} aria-label="Worldbuilding idea"/><button className="send-button" onClick={() => status === "live" ? sendText(draft) : connect()} disabled={status === "connecting"}>{status === "live" ? "Send ↗" : status === "error" ? "Reconnect ↗" : "Enter room ↗"}</button></div><div className="composer-footer"><span><Headphones size={13}/> Voice works best with headphones</span><button onClick={status === "live" ? stop : connect} className="session-link">{status === "live" ? "Leave room" : status === "error" ? "Try again" : "Start with voice"}</button></div></div>
       </section>
     </div>
-    {helpOpen && <div className="help-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setHelpOpen(false); }}><section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"><button className="help-close" onClick={() => setHelpOpen(false)} aria-label="Close help"><X size={17}/></button><span className="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="6" width="16" height="13" rx="3"/><path d="M12 2v4"/><circle cx="12" cy="2" r="1"/><path d="M2 12h2"/><path d="M20 12h2"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/><circle cx="15" cy="11" r="1.5" fill="currentColor"/><path d="M9 15.5h6"/></svg></span><h2 id="help-title">A world starts with one detail.</h2><p>Choose a seed, enter the room, then speak naturally. GMC AI will help you shape a place, its people, and the trouble waiting there. You can interrupt at any time or type a thought instead.</p><button className="send-button" onClick={() => setHelpOpen(false)}>Got it</button></section></div>}
+    {popupImage && (<div onMouseDown={(e) => { if (e.target === e.currentTarget) setPopupImage(null); }} style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.82)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}><div style={{ position: "relative", maxWidth: "92vw", maxHeight: "90vh", background: "#14161f", border: "1px solid rgba(255,255,255,0.14)", borderRadius: "16px", padding: "12px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}><button type="button" onClick={() => setPopupImage(null)} aria-label="Close preview" style={{ position: "absolute", top: "10px", right: "10px", width: "32px", height: "32px", borderRadius: "999px", border: "1px solid rgba(255,255,255,0.2)", background: "rgba(0,0,0,0.65)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><X size={17} /></button><img src={popupImage.url} alt={popupImage.name} style={{ maxWidth: "88vw", maxHeight: "76vh", objectFit: "contain", borderRadius: "10px" }} /><div style={{ fontSize: "13px", color: "#cbd5e1", maxWidth: "85vw", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{popupImage.name}</div></div></div>)}
+      {helpOpen && <div className="help-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setHelpOpen(false); }}><section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"><button className="help-close" onClick={() => setHelpOpen(false)} aria-label="Close help"><X size={17}/></button><span className="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="6" width="16" height="13" rx="3"/><path d="M12 2v4"/><circle cx="12" cy="2" r="1"/><path d="M2 12h2"/><path d="M20 12h2"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/><circle cx="15" cy="11" r="1.5" fill="currentColor"/><path d="M9 15.5h6"/></svg></span><h2 id="help-title">A world starts with one detail.</h2><p>Choose a seed, enter the room, then speak naturally. GMC AI will help you shape a place, its people, and the trouble waiting there. You can interrupt at any time or type a thought instead.</p><button className="send-button" onClick={() => setHelpOpen(false)}>Got it</button></section></div>}
   </main>;
 }
