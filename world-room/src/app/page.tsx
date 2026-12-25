@@ -181,9 +181,117 @@ export default function Home() {
     }
   };
 
-  const sendText = (text: string) => {
-    const clean = text.trim(); if (!clean || status !== "live" || !sessionRef.current) return;
+  const [isDragging, setIsDragging] = useState(false);
+  const [roomDrops, setRoomDrops] = useState<Array<{ id: number; url: string; name: string; type: string; caption?: string }>>([]);
+
+  const toPermanentMediaUrl = (url: string, isImage: boolean): Promise<string> =>
+    new Promise((resolve) => {
+      if (!isImage) {
+        fetch(url)
+          .then((r) => r.blob())
+          .then((blob) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : url);
+            reader.onerror = () => resolve(url);
+            reader.readAsDataURL(blob);
+          })
+          .catch(() => resolve(url));
+        return;
+      }
+      const img = new window.Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const maxW = 1024;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+            return;
+          }
+        } catch {}
+        resolve(url);
+      };
+      img.onerror = () => resolve(url);
+      img.src = url;
+    });
+
+  const handleRoomDrop = (file: File) => {
+    const isImg = file.type.startsWith("image/");
+    const isVid = file.type.startsWith("video/");
+    if (!isImg && !isVid) return;
+    if (status !== "live") {
+      handleFileSelect(file);
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const rawUrl = typeof reader.result === "string" ? reader.result : "";
+      if (!rawUrl) return;
+      const permUrl = isImg ? await toPermanentMediaUrl(rawUrl, true) : rawUrl;
+      setRoomDrops((prev) => [
+        ...prev,
+        { id: Date.now(), url: permUrl, name: file.name, type: isImg ? "image" : "video" },
+      ]);
+      if (status === "live" && sessionRef.current) {
+        if (isImg) sessionRef.current.sendFrame(permUrl);
+        sessionRef.current.sendMessage(`আমি রুমের স্ক্রিনে একটি ${isImg ? "ছবি" : "ভিডিও"} (${file.name}) ড্রপ করেছি।`);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const dropHandlerRef = useRef<(file: File) => void>(() => {});
+  dropHandlerRef.current = handleRoomDrop;
+
+  useEffect(() => {
+    const onDragOver = (e: DragEvent) => {
+      e.preventDefault();
+      setIsDragging(true);
+    };
+    const onDragLeave = (e: DragEvent) => {
+      if (e.relatedTarget === null) setIsDragging(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
+      const f = e.dataTransfer?.files?.[0];
+      if (f) dropHandlerRef.current(f);
+    };
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, []);
+
+  const sendText = async (text: string) => {
+    const clean = text.trim();
+    const hasAttachment = Boolean(attachment);
+    if ((!clean && !hasAttachment) || status !== "live" || !sessionRef.current) return;
     try {
+      if (attachment) {
+        const permUrl = await toPermanentMediaUrl(attachment.url, attachment.type === "image");
+        if (attachment.type === "image") {
+          sessionRef.current.sendFrame(permUrl);
+        }
+        setRoomDrops((prev) => [
+          ...prev,
+          { id: Date.now(), url: permUrl, name: attachment.name, type: attachment.type, caption: clean || undefined },
+        ]);
+        const sentName = attachment.name;
+        const sentType = attachment.type;
+        clearAttachment();
+        sessionRef.current.sendMessage(clean || `আমি একটি ${sentType === "image" ? "ছবি" : "ভিডিও"} (${sentName}) পাঠিয়েছি।`);
+        setDraft("");
+        return;
+      }
       sessionRef.current.sendMessage(clean);
       setDraft("");
     } catch {
@@ -263,7 +371,9 @@ export default function Home() {
       </div>
     )}
     {lines.length > 0 && <div className="transcript" aria-live="polite">{lines.map((line, index) => <article className={`transcript-line ${line.role}`} key={index}><span className="speaker">{line.role === "you" ? "YOU" : "GMC AI"}</span><p>{line.text}</p><button type="button" className="copy-msg-btn" onClick={() => navigator.clipboard?.writeText(line.text)}>Copy</button></article>)}<div ref={endRef}/></div>}
-          {error && <div className="error-message" role="alert">{error}<button onClick={() => {setError("");setStatus("idle");}} aria-label="Dismiss"><X size={14}/></button></div>}
+          {isDragging && (<div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(15,23,42,0.78)", border: "3px dashed #38bdf8", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: "18px", fontWeight: 700, pointerEvents: "none" }}>📷 ছবি রুমের স্ক্রিনে ড্রপ করুন</div>)}
+{roomDrops.length > 0 && (<div className="transcript" style={{ marginTop: "10px" }}>{roomDrops.map((item) => (<article className="transcript-line you" key={item.id}><span className="speaker">YOU</span>{item.caption && <p>{item.caption}</p>}{item.type === "image" ? (<img src={item.url} alt={item.name} onClick={() => setPopupImage({ url: item.url, name: item.name })} style={{ maxWidth: "100%", maxHeight: "260px", objectFit: "contain", borderRadius: "12px", marginTop: "6px", cursor: "pointer", display: "block" }} title="বড় করে দেখতে ক্লিক করুন" />) : (<video src={item.url} controls style={{ maxWidth: "100%", maxHeight: "260px", borderRadius: "12px", marginTop: "6px", display: "block" }} />)}</article>))}</div>)}
+{error && <div className="error-message" role="alert">{error}<button onClick={() => {setError("");setStatus("idle");}} aria-label="Dismiss"><X size={14}/></button></div>}
         </div>
         <div className="quick-tools"><button type="button" className="quick-pill" onClick={toggleCreatorMode}>{creatorMode ? "👑 Creator: Mizan" : "👤 Guest Mode"}</button><button type="button" className="quick-pill" onClick={() => setDraft("Help me write clean TypeScript/Next.js code for...")}>💻 Coding</button><a href="/edit" className="quick-pill">🎨 Photo Studio</a><a href="/video" className="quick-pill">🎬 Video AI</a><button type="button" className="quick-pill" onClick={() => setDraft("Troubleshoot this error step by step:")}>🛠️ Troubleshoot</button><button type="button" className="quick-pill" onClick={() => setDraft("Give me UI/UX design feedback for...")}>✨ Design</button></div><div className="composer-wrap">{attachment && (<div className="attach-preview">{attachment.type === "image" ? <img src={attachment.url} alt={attachment.name} onClick={() => setPopupImage({ url: attachment.url, name: attachment.name })} style={{ cursor: "pointer" }} title="Click to preview" /> : <video src={attachment.url} controls muted />}<span className="attach-name">{attachment.name}</span><button type="button" className="attach-remove" onClick={clearAttachment}>✕</button></div>)}<div className={`composer ${status === "live" ? "composer-live" : ""}`}><input ref={fileInputRef} type="file" accept="image/*,video/*" style={{ display: "none" }} onChange={(e) => handleFileSelect(e.target.files?.[0])} /><button type="button" className="attach-button" title="Attach image or video" onClick={() => fileInputRef.current?.click()}>📎</button><button className={`mic-button ${status === "live" && !muted ? "mic-on" : ""}`} title={status === "live" ? muted ? "Resume microphone" : "Pause microphone" : "Start voice conversation"} onClick={status === "live" ? toggleMute : connect} disabled={status === "connecting"}>{status === "connecting" ? <LoaderCircle className="spin" size={19}/> : status === "live" && !muted ? <AudioLines size={19}/> : <Mic size={19}/>}</button><input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") sendText(draft); }} placeholder={status === "live" ? "Add a thought, or just speak…" : "আইডিয়া লিখুন…"} aria-label="Worldbuilding idea"/><button className="send-button" onClick={() => status === "live" ? sendText(draft) : connect()} disabled={status === "connecting"}>{status === "live" ? "Send ↗" : status === "error" ? "Reconnect ↗" : "Enter room ↗"}</button></div><div className="composer-footer"><span><Headphones size={13}/> Voice works best with headphones</span><button onClick={status === "live" ? stop : connect} className="session-link">{status === "live" ? "Leave room" : status === "error" ? "Try again" : "Start with voice"}</button></div></div>
       </section>
