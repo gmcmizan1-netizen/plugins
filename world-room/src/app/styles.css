@@ -185,3 +185,126 @@ h1 span{background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-backgr
     height: 140px !important;
   }
 }
+
+/* === GMC AI: VELORA-STYLE MIDNIGHT BLUE PLASMA THEME === */
+html, body {
+  background: #030a18 !important;
+  background-image: none !important;
+  color: #e6f0ff !important;
+}
+
+.workspace {
+  background: #040c1d !important;
+  padding: 12px !important;
+  gap: 12px !important;
+}
+
+.sidebar {
+  background: transparent !important;
+  border-right: none !important;
+  backdrop-filter: none !important;
+}
+
+.nav-item {
+  border-radius: 999px !important;
+  background: radial-gradient(circle at 30% 30%, rgba(30, 80, 160, 0.45), rgba(8, 20, 48, 0.85)) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #cfe4ff !important;
+  box-shadow: 0 4px 14px rgba(0, 10, 30, 0.5) !important;
+}
+
+.nav-item:hover, .nav-item.primary {
+  background: radial-gradient(circle at 30% 30%, #2563eb, #0f295c) !important;
+  border-color: #60a5fa !important;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.55) !important;
+  color: #ffffff !important;
+}
+
+.room {
+  border-radius: 24px !important;
+  background: radial-gradient(ellipse 80% 55% at 50% 0%, #0e3d82 0%, #061838 52%, #040d21 100%) !important;
+  border: 1px solid rgba(59, 130, 246, 0.25) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(147, 197, 253, 0.15) !important;
+  overflow: hidden !important;
+}
+
+.brand-mark {
+  background: radial-gradient(circle at 30% 30%, #38bdf8, #1d4ed8 65%, #4f46e5) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.6) !important;
+  border: 1px solid rgba(147, 197, 253, 0.45) !important;
+}
+
+.status-pill {
+  background: rgba(10, 28, 66, 0.7) !important;
+  border: 1px solid rgba(96, 165, 250, 0.35) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 12px rgba(59, 130, 246, 0.2) !important;
+}
+
+.orb {
+  width: 168px !important;
+  height: 168px !important;
+}
+
+.orb-inner {
+  background:
+    radial-gradient(circle at 65% 30%, rgba(56, 189, 248, 0.75) 0%, transparent 45%),
+    radial-gradient(circle at 30% 70%, rgba(139, 92, 246, 0.7) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, #020817 42%, #0a2458 78%, #38bdf8 100%) !important;
+  box-shadow:
+    0 0 45px rgba(56, 189, 248, 0.55),
+    0 0 85px rgba(99, 102, 241, 0.35),
+    inset 0 0 28px rgba(56, 189, 248, 0.65) !important;
+  border: 1.5px solid rgba(125, 211, 252, 0.55) !important;
+}
+
+.stage h1, .stage h2 {
+  background: linear-gradient(90deg, #3b82f6 0%, #e0f2fe 50%, #60a5fa 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.composer {
+  background: linear-gradient(180deg, rgba(10, 30, 72, 0.72) 0%, rgba(6, 18, 46, 0.88) 100%) !important;
+  border: 1px solid rgba(59, 130, 246, 0.38) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 36px rgba(2, 10, 28, 0.6), inset 0 1px 0 rgba(147, 197, 253, 0.14) !important;
+  padding: 12px 14px !important;
+}
+
+.composer-live {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.4) !important;
+}
+
+.send-button {
+  background: linear-gradient(135deg, #2563eb, #38bdf8) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 16px rgba(37, 99, 235, 0.65) !important;
+}
+
+.mic-button {
+  background: rgba(15, 38, 84, 0.75) !important;
+  border: 1px solid rgba(96, 165, 250, 0.4) !important;
+  color: #dbeafe !important;
+  border-radius: 999px !important;
+}
+
+.quick-pill, .seed {
+  background: rgba(9, 24, 58, 0.78) !important;
+  border: 1px solid rgba(59, 130, 246, 0.32) !important;
+  border-radius: 999px !important;
+  color: #dbeafe !important;
+  padding: 8px 16px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+.quick-pill:hover, .seed:hover {
+  border-color: #60a5fa !important;
+  background: rgba(29, 78, 216, 0.35) !important;
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.45) !important;
+}
