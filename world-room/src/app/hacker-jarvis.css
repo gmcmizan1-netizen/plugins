@@ -1,0 +1,210 @@
+/* === HACKER JARVIS CORE START === */
+body {
+  background-color: #010603 !important;
+  background-image:
+    radial-gradient(circle at 56% 42%, rgba(0, 255, 102, 0.12), transparent 52%),
+    linear-gradient(rgba(0, 255, 102, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 102, 0.04) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 24px 24px, 24px 24px !important;
+  color: #00ff66 !important;
+  font-family: "JetBrains Mono", "Fira Code", monospace !important;
+}
+
+/* Full Empty Display */
+body .stage-copy,
+body .seed-list,
+body .transcript,
+body .orb-ring,
+body .orb-spark,
+body .wave {
+  display: none !important;
+}
+
+/* Left Hacker Tools Rail */
+body .quick-tools {
+  position: fixed !important;
+  left: 6px !important;
+  top: 66px !important;
+  bottom: 114px !important;
+  width: 70px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 7px !important;
+  padding: 8px 5px !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  z-index: 35 !important;
+  background: rgba(1, 10, 5, 0.88) !important;
+  border: 1px solid rgba(0, 255, 102, 0.32) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 0 20px rgba(0, 255, 102, 0.12) !important;
+}
+
+body .quick-tools .quick-pill {
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 6px 3px !important;
+  font-size: 9.5px !important;
+  line-height: 1.15 !important;
+  border-radius: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 2px !important;
+  background: rgba(0, 28, 12, 0.72) !important;
+  border: 1px solid rgba(0, 255, 102, 0.28) !important;
+  color: #86efac !important;
+}
+
+body .quick-tools .quick-pill:hover,
+body .quick-tools .quick-pill:active {
+  border-color: #00ff66 !important;
+  background: rgba(0, 255, 102, 0.18) !important;
+  box-shadow: 0 0 12px rgba(0, 255, 102, 0.4) !important;
+}
+
+/* Centered Jarvis GMC AI Talking Logo */
+body .orb {
+  width: calc(100% - 88px) !important;
+  max-width: 340px !important;
+  height: auto !important;
+  min-height: 190px !important;
+  margin: 18vh auto 0 80px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body .orb-inner {
+  width: 100% !important;
+  height: auto !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.gmc-hacker-core {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.gmc-logo-svg {
+  width: 100%;
+  max-width: 330px;
+  height: auto;
+  overflow: visible;
+}
+
+.hud-ring-cw {
+  transform-origin: 160px 85px;
+  animation: hudSpinCw 18s linear infinite;
+}
+
+.hud-ring-ccw {
+  transform-origin: 160px 85px;
+  animation: hudSpinCcw 12s linear infinite;
+}
+
+@keyframes hudSpinCw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes hudSpinCcw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.gmc-eyes rect {
+  transform-origin: center;
+  animation: hackerBlink 4.2s infinite;
+}
+
+@keyframes hackerBlink {
+  0%, 94%, 100% { transform: scaleY(1); opacity: 0.95; }
+  97% { transform: scaleY(0.1); opacity: 0.4; }
+}
+
+.gmc-mouth-bars .mb {
+  transform-origin: center 112px;
+  transform: scaleY(0.22);
+  opacity: 0.55;
+  transition: transform 0.15s ease;
+}
+
+.gmc-hacker-core.is-talking .gmc-mouth-bars .mb {
+  opacity: 1;
+}
+.gmc-hacker-core.is-talking .b1 { animation: mouthTalk 0.24s ease-in-out infinite alternate; }
+.gmc-hacker-core.is-talking .b2 { animation: mouthTalk 0.19s ease-in-out 0.05s infinite alternate; }
+.gmc-hacker-core.is-talking .b3 { animation: mouthTalk 0.22s ease-in-out 0.1s infinite alternate; }
+.gmc-hacker-core.is-talking .b4 { animation: mouthTalk 0.16s ease-in-out 0.03s infinite alternate; }
+.gmc-hacker-core.is-talking .b5 { animation: mouthTalk 0.21s ease-in-out 0.08s infinite alternate; }
+.gmc-hacker-core.is-talking .b6 { animation: mouthTalk 0.18s ease-in-out 0.04s infinite alternate; }
+.gmc-hacker-core.is-talking .b7 { animation: mouthTalk 0.25s ease-in-out 0.11s infinite alternate; }
+
+@keyframes mouthTalk {
+  0% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1.15); }
+  100% { transform: scaleY(0.45); }
+}
+
+body .composer {
+  background: rgba(1, 12, 5, 0.92) !important;
+  border: 1px solid rgba(0, 255, 102, 0.4) !important;
+  box-shadow: 0 0 18px rgba(0, 255, 102, 0.16) !important;
+}
+
+body .composer input {
+  color: #86efac !important;
+}
+
+body .send-button {
+  background: linear-gradient(135deg, #059669, #00ff66) !important;
+  color: #011408 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 14px rgba(0, 255, 102, 0.45) !important;
+}
+
+body .io-card {
+  margin-left: 80px !important;
+  width: calc(100% - 88px) !important;
+  background: rgba(1, 12, 5, 0.88) !important;
+  border: 1px solid rgba(0, 255, 102, 0.35) !important;
+}
+
+@media (min-width: 768px) {
+  body .quick-tools {
+    width: 184px !important;
+    left: 14px !important;
+    padding: 12px 10px !important;
+  }
+  body .quick-tools .quick-pill {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    font-size: 13px !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  body .orb {
+    margin: 20vh auto 0 auto !important;
+    max-width: 420px !important;
+  }
+  body .io-card {
+    margin-left: 210px !important;
+    width: calc(100% - 226px) !important;
+  }
+}
+/* === HACKER JARVIS CORE END === */

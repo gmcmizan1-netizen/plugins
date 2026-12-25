@@ -23,7 +23,7 @@ export default function VideoEditor() {
   const [aiReply, setAiReply] = useState("");
   const runAiVideoEdit = async () => {
     if (!aiPrompt.trim()) return;
-    setBusy("AI এডিট করছে...");
+    setBusy(true);
     setError("");
     try {
       const r = await fetch("/api/ai-edit", {
@@ -42,7 +42,7 @@ export default function VideoEditor() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "AI edit error");
     } finally {
-      setBusy("");
+      setBusy(false);
     }
   };
   const video = useRef<HTMLVideoElement>(null);

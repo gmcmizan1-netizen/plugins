@@ -1,5 +1,6 @@
 "use client";
 
+import "./hacker-jarvis.css";
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, CircleHelp, Headphones, LoaderCircle, Mic, Plus, Sparkles, X } from "lucide-react";
 import Camera from "./camera";
@@ -326,7 +327,67 @@ export default function Home() {
     <div className="workspace">
       <aside className="sidebar"><nav><button className="nav-item primary" onClick={resetWorld}><Plus size={18}/> New world</button><button className="nav-item" onClick={status === "live" ? stop : connect} disabled={status === "connecting"}><Mic size={18}/> {status === "live" ? "End voice" : "Voice chat"}</button><button className="nav-item" onClick={() => setHelpOpen(true)}><CircleHelp size={18}/> Help</button></nav><p className="sidebar-note"><Headphones size={16}/> Voice works best with headphones.</p></aside>
       <section className={`room ${lines.length ? "has-chat" : ""}`} id="home">
-        <div className="stage"><div className={`orb ${status === "live" ? "orb-live" : ""} ${status === "connecting" ? "orb-loading" : ""}`}><div className="orb-inner"><span className="orb-glyph"><span style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"4px"}}><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="6" width="16" height="13" rx="3"/><path d="M12 2v4"/><circle cx="12" cy="2" r="1"/><path d="M2 12h2"/><path d="M20 12h2"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/><circle cx="15" cy="11" r="1.5" fill="currentColor"/><path d="M9 15.5h6"/></svg><span style={{fontSize:"13px",letterSpacing:"2px",fontWeight:800,fontFamily:"monospace"}}>GMC Ai</span></span></span></div><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-spark spark-one"/><div className="orb-spark spark-two"/></div>
+        <div className="stage"><div className={`orb ${status === "live" ? "orb-live" : ""} ${status === "connecting" ? "orb-loading" : ""}`}><div className="orb-inner"><div className={`gmc-hacker-core ${speaking ? "is-talking" : ""} ${status === "live" ? "is-live" : ""}`}>
+  <svg viewBox="0 0 320 170" className="gmc-logo-svg" aria-label="GMC AI Core">
+    <defs>
+      <filter id="hackerGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="2.5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+
+    {/* Jarvis Rotating HUD Rings */}
+    <circle cx="160" cy="85" r="76" fill="none" stroke="#00ff66" strokeOpacity="0.18" strokeWidth="1" strokeDasharray="6 6" className="hud-ring-cw" />
+    <circle cx="160" cy="85" r="64" fill="none" stroke="#00ff66" strokeOpacity="0.28" strokeWidth="1.2" strokeDasharray="18 10 4 10" className="hud-ring-ccw" />
+
+    {/* Coding Frame & Brackets */}
+    <path d="M36 56 L18 85 L36 114" fill="none" stroke="#00ff66" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" filter="url(#hackerGlow)" />
+    <path d="M284 56 L302 85 L284 114" fill="none" stroke="#00ff66" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" filter="url(#hackerGlow)" />
+    <line x1="274" y1="54" x2="262" y2="116" stroke="#00ff66" strokeOpacity="0.7" strokeWidth="2.5" strokeLinecap="round" />
+
+    {/* Core Box */}
+    <rect x="48" y="28" width="224" height="114" rx="14" fill="#020b05" fillOpacity="0.92" stroke="#00ff66" strokeWidth="1.6" strokeOpacity="0.65" />
+    <text x="160" y="44" textAnchor="middle" fill="#00ff66" fillOpacity="0.65" fontSize="8.5" fontFamily="monospace" letterSpacing="2">
+      SYS://0x474D43_JARVIS_HUD
+    </text>
+
+    {/* GMC AI Coding Letters with Embedded Face */}
+    <text x="160" y="88" textAnchor="middle" fill="none" stroke="#00ff66" strokeWidth="1.4" fontSize="42" fontWeight="900" fontFamily="monospace" letterSpacing="5" filter="url(#hackerGlow)">
+      GMC AI
+    </text>
+    <text x="160" y="88" textAnchor="middle" fill="#00ff66" fillOpacity="0.2" fontSize="42" fontWeight="900" fontFamily="monospace" letterSpacing="5">
+      GMC AI
+    </text>
+
+    {/* Cyber Eyes Built Inside the GMC AI Letters */}
+    <g className="gmc-eyes">
+      <rect x="98" y="64" width="16" height="6" rx="2" fill="#00ff66" filter="url(#hackerGlow)" />
+      <rect x="206" y="64" width="16" height="6" rx="2" fill="#00ff66" filter="url(#hackerGlow)" />
+    </g>
+
+    {/* Talking Mouth Built Inside the GMC AI Emblem */}
+    <g className="gmc-mouth-wrap">
+      <rect x="112" y="100" width="96" height="24" rx="6" fill="#011208" stroke="#00ff66" strokeOpacity="0.45" strokeWidth="1" />
+      <g className="gmc-mouth-bars">
+        <rect x="122" y="108" width="6" height="8" rx="2" fill="#00ff66" className="mb b1" />
+        <rect x="134" y="106" width="6" height="12" rx="2" fill="#00ff66" className="mb b2" />
+        <rect x="146" y="104" width="6" height="16" rx="2" fill="#00ff66" className="mb b3" />
+        <rect x="158" y="104" width="6" height="16" rx="2" fill="#00ff66" className="mb b4" />
+        <rect x="170" y="104" width="6" height="16" rx="2" fill="#00ff66" className="mb b5" />
+        <rect x="182" y="106" width="6" height="12" rx="2" fill="#00ff66" className="mb b6" />
+        <rect x="194" y="108" width="6" height="8" rx="2" fill="#00ff66" className="mb b7" />
+      </g>
+    </g>
+
+    {/* Live Status Readout */}
+    <text x="160" y="136" textAnchor="middle" fill="#00ff66" fontSize="8.5" fontFamily="monospace" letterSpacing="1.6">
+      {speaking ? ">> SPEAKING_OUTPUT_ACTIVE <<" : status === "live" ? ">> LINK_ONLINE // LISTENING <<" : ">> KERNEL_STANDBY <<"}
+    </text>
+  </svg>
+</div></div><div className="orb-ring ring-one"/><div className="orb-ring ring-two"/><div className="orb-spark spark-one"/><div className="orb-spark spark-two"/></div>
           {status === "live" && <Camera send={(data) => sessionRef.current?.sendFrame(data)}/>}
           {status === "live" && <div className={`wave ${speaking ? "talking" : ""} ${muted ? "paused" : ""}`} aria-hidden="true">{Array.from({ length: 21 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * -0.13}s` }}/>)}</div>}
           <div className="stage-copy"><h1>Your Intelligence.<br/><span>Your Universe.</span></h1><p>{status === "live" ? speaking ? "GMC AI is speaking. Interrupt any time." : "Speak or type. We’ll build from there." : status === "connecting" ? "Warming up a voice…" : "A voice, an idea, a world that wasn’t there before."}</p></div>
