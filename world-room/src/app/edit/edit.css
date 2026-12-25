@@ -16,3 +16,13 @@ body{overflow:auto}
 .edit button[aria-pressed="true"]{border-color:var(--cyan);box-shadow:0 0 16px rgba(53,217,255,.4)}
 .edit .text{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);min-width:0}
 .edit small{text-align:center;color:var(--dim)}
+
+/* === GMC AI PHOTO STUDIO: MIDNIGHT BLUE THEME === */
+body {
+  background: radial-gradient(ellipse 80% 55% at 50% 0%, #0e3d82 0%, #061838 55%, #040d21 100%) !important;
+  color: #e6f0ff !important;
+}
+
+button, input, select {
+  border-radius: 14px !important;
+}
