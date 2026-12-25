@@ -1,0 +1,35 @@
+[1mdiff --git a/GMC-MIZAN-WORKSPACE.md b/GMC-MIZAN-WORKSPACE.md[m
+[1mnew file mode 100644[m
+[1mindex 00000000..b098476b[m
+[1m--- /dev/null[m
+[1m+++ b/GMC-MIZAN-WORKSPACE.md[m
+[36m@@ -0,0 +1,29 @@[m
+[32m+[m[32m# GMC MIZAN AI WORKSPACE[m
+[32m+[m
+[32m+[m[32mMy personal AI development workspace.[m
+[32m+[m
+[32m+[m[32m## Modules[m
+[32m+[m
+[32m+[m[32m- Website Development[m
+[32m+[m[32m- Android App Development[m
+[32m+[m[32m- Graphic Design[m
+[32m+[m[32m- Coding and Programming[m
+[32m+[m[32m- Figma Design[m
+[32m+[m[32m- Notion Project Management[m
+[32m+[m[32m- Video Creation with Remotion[m
+[32m+[m
+[32m+[m[32m## Plugin Marketplace[m
+[32m+[m
+[32m+[m[32m- Figma[m
+[32m+[m[32m- Notion[m
+[32m+[m[32m- Build Web Apps[m
+[32m+[m[32m- Expo[m
+[32m+[m[32m- Remotion[m
+[32m+[m[32m- Build iOS Apps[m
+[32m+[m[32m- Build macOS Apps[m
+[32m+[m
+[32m+[m[32m## Owner[m
+[32m+[m[32mGMC Mizan[m
+[32m+[m
+[32m+[m[32m## Platform[m
+[32m+[m[32mGitHub and OpenAI Codex[m
