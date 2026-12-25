@@ -88,3 +88,49 @@ h1 span{background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-backgr
 .camera div{display:flex;gap:6px}
 .camera button,.camera span{padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg2);font-size:13px}
 @media(max-width:420px){.brand>span:last-child{display:none}}
+
+/* === GMC AI NEON SIDEBAR, ORB & STATUS === */
+.brand-light {
+  color: #00f0ff !important;
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.7) !important;
+}
+
+.sidebar {
+  background: rgba(7, 11, 25, 0.85) !important;
+  backdrop-filter: blur(18px) !important;
+  border-right: 1px solid rgba(0, 240, 255, 0.2) !important;
+}
+
+.nav-item {
+  color: #cfe3ff !important;
+  transition: all 0.2s ease !important;
+}
+
+.nav-item:hover {
+  border-color: rgba(0, 240, 255, 0.5) !important;
+  background: rgba(0, 240, 255, 0.08) !important;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.2) !important;
+}
+
+.nav-item.primary {
+  background: linear-gradient(135deg, #00f0ff, #8a2be2) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.45) !important;
+  border: none !important;
+}
+
+.status-pill {
+  background: rgba(10, 16, 36, 0.8) !important;
+  border: 1px solid rgba(0, 240, 255, 0.3) !important;
+  color: #e0f4ff !important;
+}
+
+.orb-inner {
+  background: radial-gradient(circle at 30% 25%, #ffffff, #00f0ff 22%, #8a2be2 55%, #ff2a85 88%) !important;
+  box-shadow: 0 0 65px rgba(0, 240, 255, 0.65), 0 0 95px rgba(255, 42, 133, 0.45), inset 0 0 32px rgba(255, 255, 255, 0.5) !important;
+}
+
+.orb-glyph {
+  text-shadow: 0 0 25px #ffffff, 0 0 40px #00f0ff !important;
+}
